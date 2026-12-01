@@ -16,7 +16,7 @@ jobs:
       contents: write # necesssary to create branches
       pull-requests: write # necessary to create update PRs
       issues: write # necessary to create issue on major version updates
-    uses: canonical/observability/.github/workflows/charm-update-libs.yaml@4e36271283f45f58605aae9de7b2f19c84410e5a # v2
+    uses: canonical/observability/.github/workflows/charm-update-libs.yaml@3d26280b6210c7d8f2da9d0b3b7973cbeab0445e # v2
     secrets:
       CHARMHUB_TOKEN: ${{ secrets.CHARMHUB_TOKEN }}
       OBSERVABILITY_NOCTUA_TOKEN: ${{ secrets.OBSERVABILITY_TOKEN }}
