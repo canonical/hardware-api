@@ -20,7 +20,7 @@ source-code: https://github.com/canonical/hardware-api/tree/main/client
 issues: https://github.com/canonical/hardware-api/issues
 contact: https://github.com/canonical/hardware-api/issues
 
-base: core24
+base: core26
 grade: stable
 confinement: strict
 
