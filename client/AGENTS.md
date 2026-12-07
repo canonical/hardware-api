@@ -26,11 +26,10 @@ The Varlink socket is at `/var/snap/hwctl/common/hwctl.varlink` for snaps and `/
 - `pytests/` - Python-based tests for certification status
 - `test_data/` - Test device directories with hardware profiles
 - `cache/` - Default cached hardware data
-- `snap/` - Snap package hooks
+- `snap/` - Snap package hooks and package definition
 - `dist/` - Built Python wheels and source distributions
 - `Cargo.toml` - Rust project configuration
 - `pyproject.toml` - Python build configuration (maturin)
-- `snapcraft.yaml` - Snap package definition (core24, strict confinement)
 - `justfile` - Client task runner (setup, format-rs, format-py, lint-rs, lint-py, test, snapcraft)
 - `tox.ini` - Tox config for Python tests (format, lint, unit)
 
