@@ -6,10 +6,7 @@ summary: Check if your computer is Ubuntu Certified
 description: |
   Ubuntu Certified devices are tested for reliability and performance, ensuring the best Ubuntu experience.
 
-  To check if your computer is Ubuntu Certified:
-
-  - On Ubuntu, install this snap and go to `Settings > System > Ubuntu Certified`.
-  - On any Linux distribution, run `hwctl` in the terminal.
+  To check if your computer is Ubuntu Certified, install this snap and run `hwctl` in the terminal.
 
   The Hardware API server is available at https://hw.ubuntu.com.
 
