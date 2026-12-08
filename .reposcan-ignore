@@ -7,6 +7,8 @@ poutine  github_action_from_unverified_creator_used  **  "uses: astral-sh/"
 poutine  github_action_from_unverified_creator_used  **  "uses: tiobe/"
 poutine  github_action_from_unverified_creator_used  **  "uses: zizmorcore/"
 poutine  github_action_from_unverified_creator_used  **  "uses: rust-lang/"
+poutine  github_action_from_unverified_creator_used  **  "uses: j178/"
+poutine  github_action_from_unverified_creator_used  **  "uses: dorny/"
 
 # test suite
 semgrep  dockerfile.security.missing-user.missing-user  integration-tests/**
