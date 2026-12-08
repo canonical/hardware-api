@@ -29,7 +29,7 @@ repos:
       - id: terraform-fmt
         name: terraform fmt
         entry: terraform fmt
-        args: [-write=true, -check, -recursive, -diff]
+        args: [-write=true, -recursive, -diff]
         language: system
         types: [terraform]
         groups: [terraform, format, lint]
