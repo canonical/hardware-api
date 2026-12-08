@@ -9,7 +9,6 @@ import logging
 from unittest.mock import patch
 
 import ops
-import pytest
 from ops import testing
 
 logger = logging.getLogger(__name__)
@@ -51,9 +50,8 @@ def test_config_changed_invalid_log_level(ctx: testing.Context, container: testi
         containers={container},
         leader=True,
     )
-    with pytest.raises(testing.errors.UncaughtCharmError):
-        state_out = ctx.run(ctx.on.config_changed(), state_in)
-        assert isinstance(state_out.unit_status, testing.BlockedStatus)
+    state_out = ctx.run(ctx.on.config_changed(), state_in)
+    assert isinstance(state_out.unit_status, testing.BlockedStatus)
 
 
 def test_config_changed_pebble_not_ready(ctx: testing.Context, container: testing.Container):
