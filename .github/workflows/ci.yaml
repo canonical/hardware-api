@@ -1,0 +1,342 @@
+name: CI
+permissions: {}
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  cla:
+    if: github.event_name == 'pull_request'
+    name: Check CLA
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read # to fetch contributor email
+    steps:
+      - name: Check if CLA is signed
+        uses: canonical/has-signed-canonical-cla@19bae73390fdbfdc1ef9a9bb9408d87a1de755f6 # v2
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # to read action metadata
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install prek
+        uses: j178/prek-action@7b101f8338a08d2bd6fdb3625e4e7692428763a3 # v3.1.1
+        with:
+          install-only: true
+      - name: Install just
+        run: sudo snap install --classic just
+      - name: Run checks
+        run: |
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            just pre-commit --all-files
+          else
+            just pre-commit --from-ref "$PRE_COMMIT_FROM_REF" --to-ref "$PRE_COMMIT_TO_REF"
+          fi
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PRE_COMMIT_FROM_REF: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
+          PRE_COMMIT_TO_REF: ${{ github.event.pull_request.head.sha || 'HEAD' }}
+  reposcan:
+    name: Reposcan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # post security scan results
+      pull-requests: write # comment on the pull request
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan
+        uses: canonical/reposcan@760e06d3db4a95bba2697fd586aa815975682428 # v0.2.1
+        with:
+          pr-comment: ${{ github.event_name == 'pull_request' }}
+          sbom: ${{ github.ref == 'refs/heads/main' }}
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    outputs:
+      client: ${{ steps.changes.outputs.client }}
+      server: ${{ steps.changes.outputs.server }}
+      charm: ${{ steps.changes.outputs.charm }}
+      integration: ${{ steps.changes.outputs.integration }}
+    permissions:
+      contents: read
+      pull-requests: read # to detect changes
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Changes
+        id: changes
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            client:
+              - 'client/**'
+            server:
+              - 'server/**'
+            charm:
+              - 'server/charm/**'
+            integration:
+              - 'server/**'
+              - 'client/**'
+              - 'integration/**'
+  test-client:
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
+    name: Test (Client)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install just
+        run: sudo snap install --classic just
+      - name: Set up environment
+        run: just --yes setup
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+      - name: Run unit tests
+        run: just unit --output coverage.xml
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: client_coverage
+          path: client/coverage.xml
+          if-no-files-found: error
+          retention-days: 2
+      - name: Upload coverage
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: client/coverage.xml
+          token: ${{ secrets.CODECOV_TOKEN }}
+  test-snap:
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
+    name: Test (Snap)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pack
+        id: snapcraft
+        uses: canonical/craft-actions/snapcraft/pack@e7516b4ca506445c62f75062dc688cc54640e6b4 # v1.1.1
+        with:
+          path: client
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hwctl-snap
+          path: ${{ steps.snapcraft.outputs.snaps }}
+          if-no-files-found: error
+          retention-days: 2
+      - name: Test
+        run: just test-snap
+        env:
+          SNAP_PATH: ${{ steps.snapcraft.outputs.snaps }}
+  test-server:
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    name: Test (Server)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install just
+        run: sudo snap install --classic just
+      - name: Test
+        run: just test
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server_coverage
+          path: server/coverage/coverage.xml
+          if-no-files-found: error
+          retention-days: 2
+      - name: Upload coverage
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: server/coverage/coverage.xml
+          token: ${{ secrets.CODECOV_TOKEN }}
+  # TODO: Remove once all Charm libaries move to Python charmlibs
+  test-charm-libs:
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.charm == 'true'
+    name: Check Charm Libraries
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # to add library status label
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check libraries
+        uses: canonical/charming-actions/check-libraries@1753e0803f70445132e92acd45c905aba6473225 # 2.7.0
+        with:
+          charm-path: server/charm
+          credentials: ${{ secrets.CHARMHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+  test-charm:
+    needs: changes
+    if: needs.changes.outputs.charm == 'true'
+    name: Test (Charm)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server/charm
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install just
+        run: sudo snap install --classic just
+      - name: Test
+        run: just test
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: charm_coverage
+          path: server/charm/coverage.xml
+          if-no-files-found: error
+          retention-days: 2
+      - name: Upload coverage
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: server/charm/coverage.xml
+          token: ${{ secrets.CODECOV_TOKEN }}
+  test-charm-integration:
+    needs: changes
+    if: needs.changes.outputs.charm == 'true'
+    name: Integration (Charm)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server/charm
+    permissions:
+      contents: read
+      packages: read # to fetch image
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install just
+        run: sudo snap install --classic just
+      - name: Set up environment
+        run: just --yes setup
+      - name: Export Juju controller names
+        id: controllers
+        run: |
+          LXD_CONTROLLER=$(juju controllers --format=json | jq -r '.controllers | to_entries[] | select(.value.cloud == "localhost") | .key')
+          if [[ -z "$LXD_CONTROLLER" ]]
+          then
+            echo "No LXD controller found."
+            juju controllers
+            exit 1
+          fi
+          echo "lxd_controller=$LXD_CONTROLLER" >> "$GITHUB_OUTPUT"
+      - name: Run integration tests
+        run: just integration --logs logs
+        env:
+          JUJU_MACHINE_CONTROLLER: ${{ steps.controllers.outputs.lxd_controller }}
+      - name: Upload charm as an artifact
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: charm
+          path: server/charm/*.charm
+          if-no-files-found: error
+          retention-days: 2
+      - name: Upload logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: juju-dump-logs
+          path: server/charm/logs
+          retention-days: 2
+  integration:
+    needs: changes
+    if: needs.changes.outputs.integration == 'true'
+    name: Integration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Set up Docker Compose
+        uses: docker/setup-compose-action@54042514f505b273907334ae2b9cdbb9a0213c1a # v2.4.0
+      - name: Install just
+        run: sudo snap install --classic just
+      - name: Run integration tests
+        run: just integration
+  gate:
+    needs:
+      - test-client
+      - test-snap
+      - test-server
+      - test-charm-libs
+      - test-charm
+      - test-charm-integration
+      - integration
+    if: always()
+    name: Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check results
+        run: |
+          if [[ "$FAILURE" == "true" || "$CANCELLED" == "true" ]]; then
+            exit 1
+          fi
+        env:
+          FAILURE: ${{ contains(needs.*.result, 'failure') }}
+          CANCELLED: ${{ contains(needs.*.result, 'cancelled') }}
