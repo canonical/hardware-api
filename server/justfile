@@ -14,6 +14,14 @@ help:
     @echo
     @just --list --unsorted
 
+alias prek := pre-commit
+
+[doc('Run pre-commit hooks.')]
+[group('project')]
+[positional-arguments]
+pre-commit *args:
+    @{{ prek }} run "$@"
+
 [doc('Generate OpenAPI schema.')]
 [group('project')]
 schema:
@@ -22,15 +30,11 @@ schema:
 [doc('Generate Terraform docs.')]
 [group('project')]
 [working-directory('terraform')]
-terraform-docs:
-    @docker run --rm --volume "$(pwd):/terraform-docs" -u $(id -u) \
-        quay.io/terraform-docs/terraform-docs:latest markdown /terraform-docs \
-        --output-file=README.md
+terraform-docs: (pre-commit ["--all-files", "terraform-docs-go"])
 
 [doc('Generate lockfile.')]
 [group('venv')]
-lock:
-    @{{ prek }} run --all-files --group lock
+lock: (pre-commit ["--all-files", "--group=lock"])
 
 [doc("Update the project's environment.")]
 [group('venv')]
@@ -40,25 +44,19 @@ venv:
 
 [doc('Format all files.')]
 [group('lint')]
-format:
-    @{{ prek }} run --all-files --group format
+format: (pre-commit ["--all-files", "--group=format"])
 
 [doc('Format Terraform module.')]
 [group('lint')]
-[working-directory('terraform')]
-format-terraform:
-    @{{ prek }} run --all-files terraform-fmt
+format-terraform: (pre-commit ["--all-files", "terraform-fmt"])
 
 [doc('Lint all files.')]
 [group('lint')]
-lint:
-    @{{ prek }} run --all-files --group lint
+lint: (pre-commit ["--all-files", "--group=lint"])
 
 [doc('Lint and check Terraform module and docs.')]
 [group('lint')]
-[working-directory('terraform')]
-check-terraform:
-    @{{ prek }} run --all-files --group terraform
+check-terraform: (pre-commit ["--all-files", "--group=terraform"])
 
 [doc('Run unit tests.')]
 [group('test')]
@@ -67,8 +65,7 @@ test:
 
 [doc('Check OpenAPI schema.')]
 [group('test')]
-check-schema:
-    @uvx tox run -e check-schema
+check-schema: (pre-commit ["--all-files", "check-schema"])
 
 [doc('Run the server.')]
 [group('deploy')]

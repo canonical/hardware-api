@@ -11,6 +11,14 @@ help:
     @echo
     @just --list --unsorted
 
+alias prek := pre-commit
+
+[doc('Run pre-commit hooks.')]
+[group('project')]
+[positional-arguments]
+pre-commit *args:
+    @{{ prek }} run "$@"
+
 [confirm('Install development dependencies?')]
 [doc('Install development dependencies.')]
 [group('project')]
@@ -18,10 +26,9 @@ setup:
     sudo apt-get update
     sudo apt-get install -y pkgconf libssl-dev build-essential
 
-[doc('Check lockfile.')]
+[doc('Check and generate lockfiles.')]
 [group('venv')]
-check-lock:
-    @{{ prek }} run --all-files --group lock
+lock: (pre-commit ["--all-files", "--group=lock"])
 
 [doc('Build the snap package.')]
 [group('package')]
@@ -40,13 +47,11 @@ publish:
 
 [doc('Format all files.')]
 [group('lint')]
-format:
-    @{{ prek }} run --all-files --group format
+format: (pre-commit ["--all-files", "--group=format"])
 
 [doc('Lint all files.')]
 [group('lint')]
-lint:
-    @{{ prek }} run --all-files --group lint
+lint: (pre-commit ["--all-files", "--group=lint"])
 
 [doc('Run Rust unit tests.')]
 [group('test')]
