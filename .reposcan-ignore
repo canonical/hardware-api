@@ -9,11 +9,15 @@ poutine  github_action_from_unverified_creator_used  **  "uses: zizmorcore/"
 poutine  github_action_from_unverified_creator_used  **  "uses: rust-lang/"
 poutine  github_action_from_unverified_creator_used  **  "uses: j178/"
 poutine  github_action_from_unverified_creator_used  **  "uses: dorny/"
+poutine  github_action_from_unverified_creator_used  **  "uses: dtolnay/"
 
 # test suite
 semgrep  dockerfile.security.missing-user.missing-user  integration-tests/**
 checkov  CKV_DOCKER_2                                   integration-tests/**
 checkov  CKV_DOCKER_3                                   integration-tests/**
+
+# healthcheck defined by charm
+checkov  CKV_DOCKER_2  server/Dockerfile
 
 # openapi schema is auto-generated
 checkov  CKV_OPENAPI_*  server/schemas/openapi.yaml
