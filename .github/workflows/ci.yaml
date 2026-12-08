@@ -334,6 +334,7 @@ jobs:
         run: just integration
   gate:
     needs:
+      - changes
       - test-client
       - test-snap
       - test-server
