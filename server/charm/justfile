@@ -21,7 +21,7 @@ setup:
 [doc('Generate lockfile.')]
 [group('venv')]
 lock:
-    @{{ prek }} run --group lock
+    @{{ prek }} run --all-files --group lock
 
 [doc("Update the project's environment.")]
 [group('venv')]
@@ -32,12 +32,12 @@ venv:
 [doc('Format all files.')]
 [group('lint')]
 format:
-    @{{ prek }} run --group format
+    @{{ prek }} run --all-files --group format
 
 [doc('Lint all files.')]
 [group('lint')]
 lint:
-    @{{ prek }} run --group lint
+    @{{ prek }} run --all-files --group lint
 
 [doc('Run unit tests.')]
 [group('test')]

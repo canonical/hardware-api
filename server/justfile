@@ -30,7 +30,7 @@ terraform-docs:
 [doc('Generate lockfile.')]
 [group('venv')]
 lock:
-    @{{ prek }} run --group lock
+    @{{ prek }} run --all-files --group lock
 
 [doc("Update the project's environment.")]
 [group('venv')]
@@ -41,24 +41,24 @@ venv:
 [doc('Format all files.')]
 [group('lint')]
 format:
-    @{{ prek }} run --group format
+    @{{ prek }} run --all-files --group format
 
 [doc('Format Terraform module.')]
 [group('lint')]
 [working-directory('terraform')]
 format-terraform:
-    @{{ prek }} run terraform-fmt
+    @{{ prek }} run --all-files terraform-fmt
 
 [doc('Lint all files.')]
 [group('lint')]
 lint:
-    @{{ prek }} run --group lint
+    @{{ prek }} run --all-files --group lint
 
 [doc('Lint and check Terraform module and docs.')]
 [group('lint')]
 [working-directory('terraform')]
 check-terraform:
-    @{{ prek }} run --group terraform
+    @{{ prek }} run --all-files --group terraform
 
 [doc('Run unit tests.')]
 [group('test')]

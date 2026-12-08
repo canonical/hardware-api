@@ -21,7 +21,7 @@ setup:
 [doc('Check lockfile.')]
 [group('venv')]
 check-lock:
-    @{{ prek }} run --group lock
+    @{{ prek }} run --all-files --group lock
 
 [doc('Build the snap package.')]
 [group('package')]
@@ -41,12 +41,12 @@ publish:
 [doc('Format all files.')]
 [group('lint')]
 format:
-    @{{ prek }} run --group format
+    @{{ prek }} run --all-files --group format
 
 [doc('Lint all files.')]
 [group('lint')]
 lint:
-    @{{ prek }} run --group lint
+    @{{ prek }} run --all-files --group lint
 
 [doc('Run Rust unit tests.')]
 [group('test')]
