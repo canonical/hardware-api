@@ -103,7 +103,7 @@ jobs:
             integration:
               - 'server/**'
               - 'client/**'
-              - 'integration/**'
+              - 'integration-tests/**'
   test-client:
     needs: changes
     if: needs.changes.outputs.client == 'true'
