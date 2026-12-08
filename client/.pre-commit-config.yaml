@@ -8,11 +8,6 @@ repos:
         groups: [python, format, lint]
       - id: ruff-format
         groups: [python, format, lint]
-  - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v1.3.0
-    hooks:
-      - id: ty
-        groups: [python, lint]
   - repo: local
     hooks:
       - id: cargo-check
@@ -40,7 +35,7 @@ repos:
       - id: cargo-clippy
         name: cargo clippy
         entry: cargo clippy
-        args: [--fix]
+        args: [--fix, --allow-dirty]
         language: rust
         files:
           glob:

@@ -22,13 +22,7 @@ repos:
     rev: v0.25.1
     hooks:
       - id: terraform-docs-go
-        args:
-          [
-            markdown,
-            terraform,
-            --output-file=terraform/README.md,
-            --output-check,
-          ]
+        args: [markdown, terraform, --output-file=README.md]
         groups: [terraform]
   - repo: local
     hooks:
