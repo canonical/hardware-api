@@ -22,7 +22,7 @@ import logging
 import os
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 from requests_mock import Mocker
 
@@ -40,7 +40,7 @@ class C3TestDataImporter:
         self.test_data_dir = self.script_dir / "c3_test_data"
         self.c3_url = os.getenv("C3_URL", "https://certification.canonical.com")
 
-    def load_json_file(self, filename: str) -> Dict[str, Any]:
+    def load_json_file(self, filename: str) -> dict[str, Any]:
         """Load and parse a JSON file from the test data directory"""
         filepath = self.test_data_dir / filename
         try:
@@ -67,7 +67,7 @@ class C3TestDataImporter:
                 mock_data = self.load_json_file(filename)
                 mocker.get(f"{self.c3_url}{endpoint}", json=mock_data)
             except Exception as e:
-                logger.error(f"Failed to setup mock for {endpoint}: {str(e)}")
+                logger.error(f"Failed to setup mock for {endpoint}: {e!s}")
                 raise
 
     def import_data(self) -> None:
@@ -91,8 +91,8 @@ class C3TestDataImporter:
                 import_module.main()
 
         except Exception as e:
-            logger.error("Error during import", exc_info=True)
-            raise RuntimeError(f"Import failed: {str(e)}") from e
+            logger.exception("Error during import")
+            raise RuntimeError(f"Import failed: {e!s}") from e
 
     def verify_test_data(self) -> None:
         """Verify that all required test data files exist and are valid JSON"""
