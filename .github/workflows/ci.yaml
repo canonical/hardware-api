@@ -173,7 +173,7 @@ jobs:
       - name: Install just
         run: sudo snap install --classic just
       - name: Test
-        run: just test-snap
+        run: SNAP_PATH="${SNAP_PATH#client/}" just test-snap
         env:
           SNAP_PATH: ${{ steps.snapcraft.outputs.snaps }}
   test-server:
