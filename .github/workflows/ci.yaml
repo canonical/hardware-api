@@ -31,6 +31,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install prek
         uses: j178/prek-action@7b101f8338a08d2bd6fdb3625e4e7692428763a3 # v3.1.1
         with:
@@ -118,6 +120,8 @@ jobs:
         run: just --yes setup
       - name: Install Rust toolchain
         run: rustup toolchain install
+      - name: Run tests
+        run: just test
       - name: Run unit tests
         run: just unit --output coverage.xml
       - name: Upload artifact
@@ -159,6 +163,8 @@ jobs:
           path: ${{ steps.snapcraft.outputs.snaps }}
           if-no-files-found: error
           retention-days: 2
+      - name: Install just
+        run: sudo snap install --classic just
       - name: Test
         run: just test-snap
         env:
