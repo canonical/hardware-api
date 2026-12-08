@@ -15,12 +15,12 @@ sudo snap connect hwctl:kernel-module-observe
 sudo snap connect hwctl:system-observe
 snap run hwctl --origin cache |jq .source | grep '"cache"'
 
-./client/test_utils/certification_emulator.py certified 8000 &
-./client/test_utils/certification_emulator.py not-certified 8001 &
-./client/test_utils/certification_emulator.py image-exists 8002 &
-./client/test_utils/certification_emulator.py system-exists 8003 &
-./client/test_utils/certification_emulator.py error 8004 &
-./client/test_utils/certification_emulator.py error-data 8005 &
+./test_utils/certification_emulator.py certified 8000 &
+./test_utils/certification_emulator.py not-certified 8001 &
+./test_utils/certification_emulator.py image-exists 8002 &
+./test_utils/certification_emulator.py system-exists 8003 &
+./test_utils/certification_emulator.py error 8004 &
+./test_utils/certification_emulator.py error-data 8005 &
 sleep 2
 if snap run hwctl --origin server --server http://localhost:8000 ; then
 	echo "hwctl didn't return an error when the server returned an error"
