@@ -35,7 +35,7 @@ repos:
       - id: cargo-clippy
         name: cargo clippy
         entry: cargo clippy
-        args: [--fix, --allow-dirty]
+        args: [--fix, --allow-dirty, --all-features]
         language: rust
         files:
           glob:

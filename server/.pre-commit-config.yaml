@@ -32,13 +32,18 @@ repos:
         args: [-write=true, -recursive, -diff]
         language: system
         types: [terraform]
+        pass_filenames: false
         groups: [terraform, format, lint]
       - id: check-schema
         name: Check schema
         entry: just check-schema
         pass_filenames: false
         language: rust
-        types: [python]
+        files:
+          glob:
+            - "src/**/*.py"
+            - "schemas/**/*.yaml"
+        types: [python, yaml]
         additional_dependencies:
           - just
         groups: [python, lint]
