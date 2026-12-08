@@ -18,9 +18,9 @@
 
 import logging
 import time
+from collections.abc import Callable
 from http import HTTPStatus
 from sqlite3 import IntegrityError as SQLite3IntegrityError
-from typing import Callable, Type
 
 import requests
 from pydantic import BaseModel
@@ -100,7 +100,7 @@ class C3Client:
                     logger.error(
                         "Failed to fetch %s after %d attempts", url, max_retries
                     )
-                    raise e
+                    raise
 
                 # Calculate delay with exponential backoff
                 delay = min(base_delay * (2**attempt), max_delay)
@@ -125,7 +125,7 @@ class C3Client:
                         logger.error(
                             "Failed to fetch %s after %d attempts", url, max_retries
                         )
-                        raise e
+                        raise
 
                     delay = min(base_delay * (2**attempt), max_delay)
                     logger.warning(
@@ -140,7 +140,7 @@ class C3Client:
                 else:
                     # Don't retry for client errors (4xx except 429)
                     logger.error("Non-retryable HTTP error for %s: %s", url, e)
-                    raise e
+                    raise
 
     def load_hardware_data(self, canonical_ids: list[str] | None = None):
         """Orchestrator that calls the loaders in the correct order"""
@@ -193,7 +193,7 @@ class C3Client:
         self.db.commit()
 
     def _import_from_c3(
-        self, url: str, loader: Callable, resp_model: Type[BaseModel], params=None
+        self, url: str, loader: Callable, resp_model: type[BaseModel], params=None
     ):
         """
         A general method to load some kind of data from the specified C3 endpoint
@@ -209,7 +209,7 @@ class C3Client:
         total = None
 
         while next_url is not None:
-            logging.debug(f"Retrieving {next_url}")
+            logger.debug("Retrieving %s", next_url)
 
             # Use retry logic for each request
             response = self._make_request_with_retries(next_url, params=params)
@@ -237,15 +237,12 @@ class C3Client:
                     if total == counter:
                         print()
                 except (IntegrityError, SQLite3IntegrityError):
-                    logging.error(
-                        "A DB error occurred while importing data from C3",
-                        exc_info=True,
-                    )
+                    logger.exception("A DB error occurred while importing data from C3")
                     # Without this the sqlalchemy.exc.PendingRollbackError exception occurs
                     self.db.rollback()
                     continue
-                except Exception as exc:
-                    logging.error(
+                except Exception as exc:  # noqa: BLE001
+                    logger.error(
                         "An error occured while importing the data from C3: %s",
                         str(exc),
                     )
