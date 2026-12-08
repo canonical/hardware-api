@@ -65,7 +65,8 @@ test:
 
 [doc('Check OpenAPI schema.')]
 [group('test')]
-check-schema: (pre-commit ["--all-files", "check-schema"])
+check-schema:
+    @uvx tox run -e check-schema
 
 [doc('Run the server.')]
 [group('deploy')]
