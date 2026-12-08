@@ -24,7 +24,7 @@ class DNSResolverHTTPAdapter(HTTPAdapter):
         result = urlparse(request.url)
         if result.hostname == self.hostname and result.scheme in ("http", "https") and self.ip:
             logger.debug("DNS substitution: '%s' to '%s'", result.hostname, self.ip)
-            request.url = request.url.replace(  # type: ignore
+            request.url = request.url.replace(
                 f"{result.scheme}://{result.hostname}", f"{result.scheme}://{self.ip}"
             )
             request.headers["Host"] = self.hostname
