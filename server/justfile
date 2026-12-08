@@ -1,3 +1,8 @@
+set unstable
+set lists
+
+prek := if which('prek') { which('prek') } else { 'uvx prek' }
+
 # Server Charm sub-commands.
 mod charm
 
@@ -25,12 +30,7 @@ terraform-docs:
 [doc('Generate lockfile.')]
 [group('venv')]
 lock:
-    @uv lock
-
-[doc('Check lockfile.')]
-[group('venv')]
-check-lock:
-    @uv lock --check
+    @{{ prek }} run --group lock
 
 [doc("Update the project's environment.")]
 [group('venv')]
@@ -41,27 +41,24 @@ venv:
 [doc('Format all files.')]
 [group('lint')]
 format:
-    @uvx tox run -e format
+    @{{ prek }} run --group format
 
 [doc('Format Terraform module.')]
 [group('lint')]
 [working-directory('terraform')]
 format-terraform:
-    @terraform fmt -recursive
+    @{{ prek }} run terraform-fmt
 
 [doc('Lint all files.')]
 [group('lint')]
 lint:
-    @uvx tox run -e lint
+    @{{ prek }} run --group lint
 
 [doc('Lint and check Terraform module and docs.')]
 [group('lint')]
 [working-directory('terraform')]
 check-terraform:
-    @terraform fmt -check -recursive -diff
-    @docker run --rm --volume "$(pwd):/terraform-docs" -u $(id -u) \
-        quay.io/terraform-docs/terraform-docs:latest markdown /terraform-docs \
-        --output-file=README.md --output-check
+    @{{ prek }} run --group terraform
 
 [doc('Run unit tests.')]
 [group('test')]
