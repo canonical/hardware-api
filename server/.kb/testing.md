@@ -17,7 +17,7 @@ Always use `just` commands. Do not invoke `tox`, `pytest`, `terraform`, or other
 - `just charm::format` – format charm files via the `prek` `format` hook group.
 - `just charm::lock` – update/check the charm lockfile via the `prek` `lock` hook group.
 - `just charm::integration` – run charm integration tests (requires Juju environment).
-- `just check-lock` – verify lockfile integrity.
+- `just lock` – verify lockfile integrity.
 - `just check-terraform` – lint and check Terraform module formatting and docs.
 
 If any tests or commands are missing a `just` recipe, add it to the `justfile`.
