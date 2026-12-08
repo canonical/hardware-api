@@ -31,13 +31,11 @@ pre-commit *args:
 
 [doc('Format all projects.')]
 [group('lint')]
-format:
-    @just client::format server::format server::charm::format
+format: (pre-commit ["--all-files", "--group=format"])
 
 [doc('Lint all projects.')]
 [group('lint')]
-lint:
-    @just client::lint server::lint server::charm::lint
+lint: (pre-commit ["--all-files", "--group=lint"])
 
 [doc('Perform static analysis on GitHub workflows.')]
 [group('test')]
