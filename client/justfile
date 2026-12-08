@@ -67,7 +67,7 @@ test-py:
 [private]
 test-snap:
     @echo 'Running snap package test...'
-    @./client/scripts/test_snap.sh
+    @./scripts/test_snap.sh
 
 [doc('Run unit tests.')]
 [group('test')]
