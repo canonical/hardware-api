@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+set -eu
 sudo apt update
 sudo apt install -y jq
 sudo snap install --dangerous $SNAP_PATH
