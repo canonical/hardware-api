@@ -1,3 +1,8 @@
+set unstable
+set lists
+
+prek := if which('prek') { which('prek') } else { 'uvx prek' }
+
 [doc('Describe usage and list the available recipes.')]
 help:
     @echo '{{ BOLD }}Canonical Hardware API Server Charm{{ NORMAL }}'
@@ -16,12 +21,7 @@ setup:
 [doc('Generate lockfile.')]
 [group('venv')]
 lock:
-    @uv lock
-
-[doc('Check lockfile.')]
-[group('venv')]
-check-lock:
-    @uv lock --check
+    @{{ prek }} run --group lock
 
 [doc("Update the project's environment.")]
 [group('venv')]
@@ -32,12 +32,12 @@ venv:
 [doc('Format all files.')]
 [group('lint')]
 format:
-    @uvx tox run -e format
+    @{{ prek }} run --group format
 
 [doc('Lint all files.')]
 [group('lint')]
 lint:
-    @uvx tox run -e lint
+    @{{ prek }} run --group lint
 
 [doc('Run unit tests.')]
 [group('test')]
