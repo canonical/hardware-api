@@ -6,13 +6,14 @@ Read the top-level `.kb/agents.md` file before continuing below.
 
 # Important
 
-Always use `just` commands. Do not invoke `cargo test`, `cargo clippy`, `tox`, or other tools directly.
+Always use `just` commands. Do not invoke `cargo test`, `cargo clippy`, `tox`, `prek`, or other tools directly.
 
 - `just test` – run all client unit tests (Rust and Python).
-- `just lint` – lint all files (Rust fmt check, clippy, Python lint).
-- `just format` – format all files (Rust fmt, Python format).
+- `just lint` – lint all files via the `prek` `lint` hook group (Rust fmt check, clippy, Python lint).
+- `just format` – format all files via the `prek` `format` hook group (Rust fmt, Python format).
 - `just unit` – run unit tests with coverage (outputs `coverage.xml`).
-- `just check-lock` – verify Cargo lockfile integrity.
+- `just lock` – verify lockfile integrity via the `prek` `lock` hook group.
+- `just test-snap` – test the built snap package (`scripts/test_snap.sh`).
 
 If any tests or commands are missing a `just` recipe, add it to the `justfile`.
 

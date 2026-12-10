@@ -32,6 +32,7 @@ A Juju charm (`charm/`) wraps the server for Kubernetes deployment with an ingre
 - `pyproject.toml` - Python project configuration (FastAPI, pydantic, SQLAlchemy, uvicorn)
 - `justfile` - Server task runner (schema, format, lint, test, serve, teardown)
 - `tox.ini` - Tox config (format, lint, unit, schema, check-schema)
+- `.pre-commit-config.yaml` - prek hooks for the server (and `charm/.pre-commit-config.yaml` for the charm)
 
 # Documents
 

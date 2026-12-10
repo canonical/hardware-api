@@ -1,3 +1,6 @@
+set unstable
+set lists
+
 # Client-specific recipes.
 mod client
 # Server-specific recipes.
@@ -11,20 +14,28 @@ help:
     @echo
     @just --list --unsorted
 
+prek := if which('prek') { which('prek') } else { 'uvx prek' }
+
 [doc('Install pre-commit hooks.')]
 [group('project')]
-pre-commit:
-    @uvx prek install
+install-hooks:
+    @{{ prek }} install --overwrite
+
+alias prek := pre-commit
+
+[doc('Run pre-commit hooks.')]
+[group('project')]
+[positional-arguments]
+pre-commit *args:
+    @{{ prek }} run "$@"
 
 [doc('Format all projects.')]
 [group('lint')]
-format:
-    @just client::format server::format server::charm::format
+format: (pre-commit ["--all-files", "--group=format"])
 
 [doc('Lint all projects.')]
 [group('lint')]
-lint:
-    @just client::lint server::lint server::charm::lint
+lint: (pre-commit ["--all-files", "--group=lint"])
 
 [doc('Perform static analysis on GitHub workflows.')]
 [group('test')]

@@ -45,7 +45,7 @@ __all__ = [
     "OSValidator",
     "PCIPeripheralValidator",
     "ProcessorValidator",
+    "USBPeripheralValidator",
     "VideoCaptureValidator",
     "WirelessAdapterValidator",
-    "USBPeripheralValidator",
 ]

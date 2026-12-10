@@ -33,6 +33,8 @@ from hwapi.endpoints.certification.response_validators import (
     RelatedCertifiedSystemExistsResponse,
 )
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter()
 
 
@@ -60,7 +62,7 @@ def check_certification(
     # Check against vendor
     vendor = repository.get_vendor_by_name(db, system_info.vendor)
     if not vendor:
-        logging.warning("Failed to match vendor: %s", system_info.vendor)
+        logger.warning("Failed to match vendor: %s", system_info.vendor)
         return NotCertifiedResponse()
 
     # Match against board and bios
@@ -79,7 +81,7 @@ def check_certification(
             system_info.model,
         )
     except ValueError:
-        logging.warning(
+        logger.warning(
             (
                 "Hardware cannot be found. Machine vendor: %s, model: %s"
                 ", board model: %s, board version: %s, bios version: %s"

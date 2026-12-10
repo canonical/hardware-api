@@ -1,3 +1,8 @@
+set unstable
+set lists
+
+prek := if which('prek') { which('prek') } else { 'uvx prek' }
+
 [doc('Describe usage and list the available recipes.')]
 help:
     @echo '{{ BOLD }}Canonical Hardware API Client{{ NORMAL }}'
@@ -6,6 +11,14 @@ help:
     @echo
     @just --list --unsorted
 
+alias prek := pre-commit
+
+[doc('Run pre-commit hooks.')]
+[group('project')]
+[positional-arguments]
+pre-commit *args:
+    @{{ prek }} run "$@"
+
 [confirm('Install development dependencies?')]
 [doc('Install development dependencies.')]
 [group('project')]
@@ -13,10 +26,9 @@ setup:
     sudo apt-get update
     sudo apt-get install -y pkgconf libssl-dev build-essential
 
-[doc('Check lockfile.')]
+[doc('Check and generate lockfiles.')]
 [group('venv')]
-check-lock:
-    @cargo check --locked
+lock: (pre-commit ["--all-files", "--group=lock"])
 
 [doc('Build the snap package.')]
 [group('package')]
@@ -33,45 +45,13 @@ build:
 publish:
     @cargo publish --locked --verbose --all-features
 
-[doc('Format Rust files.')]
-[group('lint')]
-[private]
-format-rs:
-    @echo 'Formatting Rust files...'
-    @cargo fmt --all
-
-[doc('Format Python files.')]
-[group('lint')]
-[private]
-format-py:
-    @echo 'Formatting Python files...'
-    @uvx tox run -e format
-
 [doc('Format all files.')]
 [group('lint')]
-format: format-rs format-py
-    @echo 'All formatting done!'
-
-[doc('Lint Rust files.')]
-[group('lint')]
-[private]
-lint-rs: build
-    @echo 'Linting Rust files...'
-    @cargo fmt --all -- --check
-    @cargo clippy --all-features
-    @cargo clippy --all-features --tests
-
-[doc('Lint Python files.')]
-[group('lint')]
-[private]
-lint-py:
-    @echo 'Linting Python files...'
-    @uvx tox run -e lint
+format: (pre-commit ["--all-files", "--group=format"])
 
 [doc('Lint all files.')]
 [group('lint')]
-lint: lint-rs lint-py
-    @echo 'All linting done!'
+lint: (pre-commit ["--all-files", "--group=lint"])
 
 [doc('Run Rust unit tests.')]
 [group('test')]
@@ -85,7 +65,14 @@ test-rs:
 [private]
 test-py:
     @echo 'Running Python unit tests...'
-    @uvx tox run -e unit
+    @uvx tox run
+
+[doc('Test the snap package.')]
+[group('test')]
+[private]
+test-snap:
+    @echo 'Running snap package test...'
+    @./scripts/test_snap.sh
 
 [doc('Run unit tests.')]
 [group('test')]

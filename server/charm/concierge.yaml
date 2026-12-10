@@ -1,7 +1,13 @@
 juju:
   channel: 3/stable
+  # Default 20-minute bootstrap timeout is too short
+  extra-bootstrap-args: --config bootstrap-timeout=1800
+  model-defaults:
+    test-mode: "true"
+    automatically-retry-hooks: "false"
 providers:
   microk8s:
+    channel: 1.36-strict
     enable: true
     bootstrap: true
     addons:

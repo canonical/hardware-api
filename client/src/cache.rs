@@ -251,12 +251,7 @@ impl HWCache {
     /// Compares the given hardware data with the cached hardware data.
     /// Returns true if they are the same, false otherwise.
     pub fn compare_hardware_data(&self, hardware_data: &CertificationStatusRequest) -> bool {
-        if self.data.hardware_data.is_some()
-            && self.data.hardware_data.as_ref().unwrap() == hardware_data
-        {
-            return true;
-        }
-        false
+        self.data.hardware_data.as_ref() == Some(hardware_data)
     }
 
     /// Returns true if the cache has expired, false otherwise.
