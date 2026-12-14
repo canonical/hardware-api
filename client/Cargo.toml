@@ -9,9 +9,8 @@ authors = [
     "Matias Piipari <matias.piipari@canonical.com>",
 ]
 license = "LGPL-3.0-only"
-documentation = "https://github.com/canonical/hardware-api/"
-homepage = "https://github.com/canonical/hardware-api/"
-repository = "https://github.com/canonical/hardware-api/"
+documentation = "https://ubuntu.com/docs/hardware-api"
+repository = "https://github.com/canonical/hardware-api"
 build = "build.rs"
 
 [lib]

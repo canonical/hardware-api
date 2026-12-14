@@ -169,6 +169,7 @@ linkcheck_ignore = [
     "http://127.0.0.1:8000",
     "https://github.com/canonical/hardware-api/*",
     "https://canonical.github.io/hardware-api/",
+    "https://www.dmtf.org/standards/smbios",
 ]
 
 

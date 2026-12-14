@@ -1,0 +1,4 @@
+[env_run_base]
+description = "Run test under {base_python}"
+commands = [["pytest", "pytests"]]
+deps = ["pytest"]

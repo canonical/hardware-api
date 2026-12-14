@@ -1,28 +1,27 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/j178/prek/main/prek.schema.json
 repos:
-  - repo: local
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.13.13
     hooks:
-      - id: check-lock
-        name: Check lock file
-        entry: just check-lock
-        pass_filenames: false
-        language: rust
-        files: ^(uv\.lock|pyproject\.toml)$
-        types: [file]
+      - id: uv-lock
+        groups: [python, lock]
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+        groups: [python, format, lint]
+      - id: ruff-format
+        groups: [python, format, lint]
+  - repo: https://github.com/astral-sh/ty-pre-commit
+    rev: v1.3.0
+    hooks:
+      - id: ty
+        groups: [python, lint]
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.3
+    hooks:
+      - id: codespell
         additional_dependencies:
-          - just
-      - id: format
-        name: Format code
-        entry: just format
-        pass_filenames: false
-        language: rust
-        types: [python]
-        additional_dependencies:
-          - just
-      - id: lint
-        name: Lint code
-        entry: just lint
-        pass_filenames: false
-        language: rust
-        types: [python]
-        additional_dependencies:
-          - just
+          - tomli
+        groups: [python, lint]

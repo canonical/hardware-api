@@ -1,3 +1,8 @@
+set unstable
+set lists
+
+prek := if which('prek') { which('prek') } else { 'uvx prek' }
+
 # Server Charm sub-commands.
 mod charm
 
@@ -9,6 +14,14 @@ help:
     @echo
     @just --list --unsorted
 
+alias prek := pre-commit
+
+[doc('Run pre-commit hooks.')]
+[group('project')]
+[positional-arguments]
+pre-commit *args:
+    @{{ prek }} run "$@"
+
 [doc('Generate OpenAPI schema.')]
 [group('project')]
 schema:
@@ -17,20 +30,11 @@ schema:
 [doc('Generate Terraform docs.')]
 [group('project')]
 [working-directory('terraform')]
-terraform-docs:
-    @docker run --rm --volume "$(pwd):/terraform-docs" -u $(id -u) \
-        quay.io/terraform-docs/terraform-docs:latest markdown /terraform-docs \
-        --output-file=README.md
+terraform-docs: (pre-commit ["--all-files", "terraform-docs-go"])
 
 [doc('Generate lockfile.')]
 [group('venv')]
-lock:
-    @uv lock
-
-[doc('Check lockfile.')]
-[group('venv')]
-check-lock:
-    @uv lock --check
+lock: (pre-commit ["--all-files", "--group=lock"])
 
 [doc("Update the project's environment.")]
 [group('venv')]
@@ -40,28 +44,19 @@ venv:
 
 [doc('Format all files.')]
 [group('lint')]
-format:
-    @uvx tox run -e format
+format: (pre-commit ["--all-files", "--group=format"])
 
 [doc('Format Terraform module.')]
 [group('lint')]
-[working-directory('terraform')]
-format-terraform:
-    @terraform fmt -recursive
+format-terraform: (pre-commit ["--all-files", "terraform-fmt"])
 
 [doc('Lint all files.')]
 [group('lint')]
-lint:
-    @uvx tox run -e lint
+lint: (pre-commit ["--all-files", "--group=lint"])
 
 [doc('Lint and check Terraform module and docs.')]
 [group('lint')]
-[working-directory('terraform')]
-check-terraform:
-    @terraform fmt -check -recursive -diff
-    @docker run --rm --volume "$(pwd):/terraform-docs" -u $(id -u) \
-        quay.io/terraform-docs/terraform-docs:latest markdown /terraform-docs \
-        --output-file=README.md --output-check
+check-terraform: (pre-commit ["--all-files", "--group=terraform"])
 
 [doc('Run unit tests.')]
 [group('test')]

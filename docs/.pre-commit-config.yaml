@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/j178/prek/main/prek.schema.json
 repos:
   - repo: local
     hooks:
@@ -6,7 +7,7 @@ repos:
         entry: just spelling
         pass_filenames: false
         language: rust
-        types: [rst, yaml, text]
+        types_or: [rst, yaml, text]
         additional_dependencies:
           - just
       - id: woke
@@ -14,7 +15,7 @@ repos:
         entry: just woke
         pass_filenames: false
         language: rust
-        types: [rst, yaml, text]
+        types_or: [rst, yaml, text]
         additional_dependencies:
           - just
       - id: linkcheck
@@ -22,6 +23,6 @@ repos:
         entry: just linkcheck
         pass_filenames: false
         language: rust
-        types: [rst, yaml, text]
+        types_or: [rst, yaml, text]
         additional_dependencies:
           - just

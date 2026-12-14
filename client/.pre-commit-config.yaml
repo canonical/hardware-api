@@ -1,44 +1,48 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/j178/prek/main/prek.schema.json
 repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+        groups: [python, format, lint]
+      - id: ruff-format
+        groups: [python, format, lint]
   - repo: local
     hooks:
-      - id: check-lock
-        name: Check lockfile
-        entry: just check-lock
-        pass_filenames: false
+      - id: cargo-check
+        name: cargo check
+        entry: cargo check
+        args: [--locked]
         language: rust
-        files: ^(Cargo\.lock|Cargo\.toml)$
-        types: [file]
-        additional_dependencies:
-          - just
-      - id: format-rs
-        name: Format Rust code
-        entry: just format-rs
+        files: ^Cargo\.(lock|toml)$
         pass_filenames: false
+        groups: [rust, lock, lint]
+      - id: cargo-fmt
+        name: cargo fmt
+        entry: cargo fmt
+        args: [--all]
         language: rust
-        types: [rust]
-        additional_dependencies:
-          - just
-      - id: lint-rs
-        name: Lint Rust code
-        entry: just lint-rs
+        files:
+          glob:
+            - Cargo.toml
+            - Cargo.lock
+            - src/**/*.rs
+            - bin/**/*.rs
+            - build.rs
         pass_filenames: false
+        groups: [rust, format, lint]
+      - id: cargo-clippy
+        name: cargo clippy
+        entry: cargo clippy
+        args: [--fix, --allow-dirty, --all-features]
         language: rust
-        types: [rust]
-        additional_dependencies:
-          - just
-      - id: format-py
-        name: Format Python code
-        entry: just format-py
+        files:
+          glob:
+            - Cargo.toml
+            - Cargo.lock
+            - src/**/*.rs
+            - bin/**/*.rs
+            - build.rs
         pass_filenames: false
-        language: rust
-        types: [python]
-        additional_dependencies:
-          - just
-      - id: lint-py
-        name: Lint Python code
-        entry: just lint-py
-        pass_filenames: false
-        language: rust
-        types: [python]
-        additional_dependencies:
-          - just
+        groups: [rust, format, lint]

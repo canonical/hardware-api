@@ -1,0 +1,79 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended", ":semanticCommits"],
+  "pre-commit": { enabled: true },
+  lockFileMaintenance: { enabled: true, automerge: true },
+  labels: ["dependencies"],
+  vulnerabilityAlerts: { labels: ["security"] },
+  minimumReleaseAge: "1 week",
+  minimumReleaseAgeBehaviour: "timestamp-optional",
+  packageRules: [
+    {
+      description: "Automerge Python development dependencies",
+      matchManagers: ["pep621"],
+      matchDepTypes: ["dependency-groups"],
+      matchJsonata: ["managerData.depGroup = 'dev'"],
+      automerge: true,
+    },
+    {
+      description: "Automerge Rust development dependencies",
+      matchManagers: ["cargo"],
+      matchDepTypes: ["dev-dependencies"],
+      automerge: true,
+    },
+    {
+      description: "Automerge pre-commit hooks",
+      matchManagers: ["pre-commit"],
+      automerge: true,
+    },
+    {
+      description: "Ubuntu release upgrades need manual review",
+      matchPackageNames: ["ubuntu"],
+      enabled: false,
+    },
+    {
+      description: "Python major and minor upgrades need manual review",
+      matchPackageNames: ["python"],
+      matchUpdateTypes: ["major", "minor"],
+      enabled: false,
+    },
+    {
+      description: "Keep zizmor packages in sync",
+      matchPackageNames: [
+        "zizmor",
+        "ghcr.io/zizmorcore/zizmor",
+        "zizmorcore/zizmor-pre-commit",
+      ],
+      groupName: "zizmor",
+      groupSlug: "zizmor",
+    },
+    {
+      description: "Keep uv packages in sync",
+      matchPackageNames: [
+        "uv",
+        "ghcr.io/astral-sh/uv",
+        "astral-sh/uv-pre-commit",
+      ],
+      groupName: "uv",
+      groupSlug: "uv",
+    },
+    {
+      description: "Keep ruff packages in sync",
+      matchPackageNames: ["ruff", "astral-sh/ruff-pre-commit"],
+      groupName: "ruff",
+      groupSlug: "ruff",
+    },
+    {
+      description: "Keep ty packages in sync",
+      matchPackageNames: ["ty", "astral-sh/ty-pre-commit"],
+      groupName: "ty",
+      groupSlug: "ty",
+    },
+    {
+      description: "Keep codespell packages in sync",
+      matchPackageNames: ["codespell", "codespell-project/codespell"],
+      groupName: "codespell",
+      groupSlug: "codespell",
+    },
+  ],
+}

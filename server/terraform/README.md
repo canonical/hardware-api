@@ -59,13 +59,13 @@ The complete list of available integrations can be found
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_juju"></a> [juju](#requirement\_juju) | ~> 2.0 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="provider_juju"></a> [juju](#provider\_juju) | ~> 2.0 |
 
 ## Modules
@@ -75,13 +75,13 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [juju_application.hardware_api](https://registry.terraform.io/providers/juju/juju/latest/docs/resources/application) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_app_name"></a> [app\_name](#input\_app\_name) | Name to give the deployed application | `string` | `"api"` | no |
 | <a name="input_base"></a> [base](#input\_base) | The operating system on which to deploy | `string` | `null` | no |
 | <a name="input_channel"></a> [channel](#input\_channel) | Channel of the charm | `string` | `"latest/edge"` | no |
@@ -94,7 +94,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_application"></a> [application](#output\_application) | Object representing the deployed application |
 | <a name="output_requires"></a> [requires](#output\_requires) | Map of requires integration endpoints |
 <!-- END_TF_DOCS -->
