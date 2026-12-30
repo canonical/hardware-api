@@ -45,7 +45,7 @@ smbios-lib = "0.9.0"
 varlink = "13.0.0"
 
 [build-dependencies]
-varlink_generator = "13.0.0"
+varlink_generator = "14.0.0"
 
 [dev-dependencies]
 pretty_assertions = "1.4.1"
