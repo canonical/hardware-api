@@ -1069,9 +1069,9 @@ checksum = "06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821"
 
 [[package]]
 name = "varlink"
-version = "13.0.0"
+version = "14.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "06c4fb29c00c9a3aedd6352a55611d9bfca85787ac7ec24d085aa2ddab756662"
+checksum = "a5738e21893310673093e2313db0de8553b03fcf924659adb269e2983436ec80"
 dependencies = [
  "libc",
  "serde",
