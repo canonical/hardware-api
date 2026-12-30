@@ -42,7 +42,7 @@ serde = { version = "~1.0.0", features = ["derive"] }
 serde_derive = "1.0.228"
 serde_json = "~1.0.0"
 smbios-lib = "0.9.0"
-varlink = "13.0.0"
+varlink = "14.0.0"
 
 [build-dependencies]
 varlink_generator = "13.0.0"
